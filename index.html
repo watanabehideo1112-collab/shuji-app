@@ -5,23 +5,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>書道手帳</title>
 <meta name="apple-mobile-web-app-title" content="書道手帳">
-<meta name="theme-color" content="#1a1a2e">
+<meta name="theme-color" content="#eff8fa">
 <link rel="apple-touch-icon" sizes="180x180" href="./shuji-icon-180.png">
 <link rel="icon" type="image/png" sizes="180x180" href="./shuji-icon-180.png">
 <link rel="icon" type="image/png" sizes="1024x1024" href="./shuji-icon.png">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root {
-  --ink: #1a1a2e; --ink-light: #2d2d4e;
-  --paper: #faf8f4; --paper-dark: #f0ede6;
-  --gold: #c9a84c; --gold-light: #e8c96a;
-  --purple: #667eea; --purple2: #764ba2;
-  --teal: #43e97b;
-  --text: #1a1a2e; --text-sub: #6b6b8a;
-  --border: rgba(26,26,46,0.1);
-  --radius: 14px; --radius-sm: 8px;
-  --shadow: 0 4px 24px rgba(26,26,46,0.08);
-  --shadow-lg: 0 8px 40px rgba(26,26,46,0.14);
+  --font-sans: 'Noto Sans JP', system-ui, sans-serif;
+  --ink: #143444; --ink-light: #284e60;
+  --paper: #f5fafb; --paper-dark: #e6f3f6;
+  --gold: #9b7024; --gold-light: #eed7a5;
+  --purple: #0e7185; --purple2: #075669;
+  --teal: #21846f;
+  --text: #153544; --text-sub: #496572;
+  --border: #d5e5eb;
+  --radius: 8px; --radius-sm: 8px;
+  --shadow: 0 4px 18px rgba(29,80,102,.07);
+  --shadow-lg: 0 12px 40px rgba(25,69,88,.16);
 }
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:'Noto Sans JP',sans-serif;background:var(--paper);color:var(--text);min-height:100vh}
@@ -183,6 +184,13 @@ body{font-family:'Noto Sans JP',sans-serif;background:var(--paper);color:var(--t
 .grid-cell:hover .grid-cell-del{display:flex}
 .grid-cell-overlay{position:absolute;bottom:0;left:0;right:0;padding:4px 5px;background:linear-gradient(to top,rgba(0,0,0,.55),transparent);pointer-events:none}
 .grid-cell-overlay .gc-date2{font-size:10px;color:#fff}
+.grid-photo-count{position:absolute;top:5px;left:5px;padding:2px 6px;border-radius:4px;background:rgba(0,0,0,.78);color:#fff;font-size:12px;pointer-events:none}
+.student-photo-viewer{position:fixed;inset:0;z-index:9999;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:12px;padding:16px;background:rgba(0,0,0,.94);color:#fff}
+.student-photo-header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.student-photo-viewer img{width:100%;height:100%;object-fit:contain;-webkit-touch-callout:default}
+.student-photo-nav{display:flex;align-items:center;justify-content:center;gap:16px}
+.student-photo-viewer button{min-width:44px;min-height:44px;padding:0 12px;border:1px solid #999;border-radius:6px;background:#202024;color:#fff;font-size:15px;cursor:pointer}
+.student-photo-nav button{font-size:24px}
 /* 生徒カード削除ボタン */
 .student-card{position:relative}
 .student-del-btn{position:absolute;top:10px;right:12px;font-size:11px;padding:3px 9px;border-radius:99px;border:0.5px solid rgba(220,38,38,.3);background:rgba(220,38,38,.06);color:#dc2626;cursor:pointer;font-family:'Noto Sans JP',sans-serif}
@@ -298,9 +306,178 @@ body{font-family:'Noto Sans JP',sans-serif;background:var(--paper);color:var(--t
   -webkit-touch-callout: default;
   -webkit-user-select: auto;
 }
+
+/* Shared visual layer; state and data handlers remain in the existing app. */
+:root {
+  --accent:#08647a;
+  --accent-soft:#e7f5f8;
+  --wash:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 720 220'%3E%3Cdefs%3E%3Cfilter id='w' x='-10%25' y='-35%25' width='125%25' height='180%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.032 .13' numOctaves='3' seed='7' result='grain'/%3E%3CfeDisplacementMap in='SourceGraphic' in2='grain' scale='17' xChannelSelector='R' yChannelSelector='G'/%3E%3C/filter%3E%3C/defs%3E%3Cg filter='url(%23w)' fill='none' stroke-linecap='round'%3E%3Cpath d='M18 187C194 236 292 189 394 102S591 16 727 50' stroke='%23bce6f3' stroke-opacity='.57' stroke-width='64'/%3E%3Cpath d='M86 207C242 232 306 176 407 105S604 35 716 63' stroke='%235bafd1' stroke-opacity='.34' stroke-width='29'/%3E%3Cpath d='M180 197C313 207 352 107 490 81S632 44 718 47' stroke='%2388d3c8' stroke-opacity='.51' stroke-width='21'/%3E%3Cpath d='M260 192C369 157 411 53 555 49S654 28 714 41' stroke='%23effbff' stroke-opacity='.94' stroke-width='10'/%3E%3C/g%3E%3Cpath d='M37 177C189 223 290 171 395 84S575 6 690 23M104 198C248 226 337 146 410 86' fill='none' stroke='%23b58529' stroke-opacity='.58' stroke-width='1.4'/%3E%3Cpath d='M422 65l4-3m15-10 2-3m80-32 3-2m38-1 4 1m47 2 3 2m21 7 5 1m-279 92 4-2m-58 39 3-1' stroke='%23c39135' stroke-opacity='.65' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+body{font-family:var(--font-sans);background:#eff8fa}
+button,input,select,textarea{font:inherit}
+button{touch-action:manipulation}
+button:focus-visible,[role=button]:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #117b90;outline-offset:3px}
+:where(.topbar-title,.topbar-role,.auth-logo .kanji,.auth-logo .sub,.auth-label,.auth-btn,.hero-label,.hero-rank-name,.card-head-label,.fg label,.material-section-title){letter-spacing:0}
+.ui-icon{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+.topbar{min-height:86px;padding:12px max(20px,calc((100% - 1008px)/2));gap:10px;background:#f9fdfe var(--wash) no-repeat right center / auto 166px;color:var(--ink);border-bottom:1px solid var(--border)}
+.topbar-brand,.topbar-account{display:flex;align-items:center;min-width:0;gap:8px}
+.topbar-title{font-size:27px;font-weight:700;white-space:nowrap;background:none;-webkit-text-fill-color:currentColor}
+.topbar-role{margin:0;font-size:11px;white-space:nowrap}
+.role-teacher{background:#faefd8;color:#735019;border:1px solid #eddbb6}
+.role-student{background:#e2f4f1;color:#0d6357;border:1px solid #c9e7e0}
+#topName{color:var(--text-sub);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.logout-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;gap:6px;padding:0 10px;white-space:nowrap;border:1px solid var(--border);border-radius:8px;background:#fff;color:var(--ink)}
+.logout-btn:hover{background:var(--accent-soft);color:var(--accent)}
+.main{max-width:1048px;padding:22px 20px 56px}
+#studentView{max-width:736px;margin:auto}
+.auth-screen{background:#eff8fa var(--wash) no-repeat right top / min(860px,100%) auto}
+.auth-card{max-width:400px;background:#fff;border:1px solid var(--border);border-top:3px solid var(--gold-light);border-radius:8px;padding:26px;box-shadow:var(--shadow-lg);backdrop-filter:none}
+.auth-logo{margin-bottom:14px}
+.auth-logo .kanji{font-size:30px;color:var(--ink);text-shadow:none;letter-spacing:0}
+.auth-logo .sub,.auth-label,.auth-note,.auth-teacher-link{color:var(--text-sub);font-size:13px;letter-spacing:0}
+.auth-note span,.auth-teacher-link span{color:var(--accent);font-weight:700}
+.auth-error{color:#a52736;font-size:13px}
+.auth-input,.auth-input:focus{background:#f6fafb;color:var(--text);border:1px solid var(--border);font-size:16px;min-height:46px}
+.auth-input::placeholder{color:#627a86}
+.auth-btn{background:var(--accent);color:#fff;min-height:46px;box-shadow:none;letter-spacing:0}
+.view-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:20px}
+.view-tab{min-width:0;min-height:58px;display:flex;align-items:center;justify-content:center;gap:8px;padding:8px 3px;background:#fff;color:var(--ink);font-size:14px;font-weight:700;border:1px solid var(--border)}
+.view-tab:hover,.sort-pill:hover{background:var(--accent-soft)}
+.view-tab.active,.sort-pill.active,.material-cat-tab.active{background:var(--accent);color:#fff}
+.card{border-radius:8px;box-shadow:var(--shadow);overflow:hidden}
+#teacherExhibitions > .card,#teacherMaterials > .card{background:transparent;border:0;box-shadow:none}
+.card-head,.exh-toolbar,.material-toolbar{padding:14px 16px;gap:8px;flex-wrap:wrap}
+.card-head-label{display:inline-flex;align-items:center;gap:8px;font-size:16px;letter-spacing:0;color:var(--ink)}
+.card-head-label .ui-icon{color:var(--accent)}
+.student-count{font-size:13px;color:var(--text-sub)}
+.sort-bar{flex-wrap:wrap;overflow:visible;gap:5px;padding:9px 16px;background:#f5fafb}
+.sort-pill{display:inline-flex;align-items:center;justify-content:center;min-width:38px;min-height:38px;padding:0 8px;background:#fff;font-size:13px}
+.sort-pill.day-sat:not(.active){color:#075d8a;background:#edf7ff}
+.sort-pill.day-sun:not(.active){color:#a13244;background:#fff2f4}
+.student-card{padding:13px 16px;cursor:default}
+.student-card.paid{border-left:0;box-shadow:inset 3px 0 #21846f;background:#eff9f3}
+.student-card-main{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 16px}
+.student-profile-btn{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;min-height:52px;text-align:left;padding:0;background:none;border:0;color:inherit;cursor:pointer}
+.student-profile-btn > .ui-icon{color:var(--accent)}
+.student-info{min-width:0}
+.student-avatar{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#e2f2f7;color:#145d78;font:700 20px 'Noto Serif JP',serif}
+.student-card:nth-child(3n+2) .student-avatar{background:#e4f4ed;color:#1d6556}
+.student-card:nth-child(3n+3) .student-avatar{background:#f4eedf;color:#79551f}
+.student-name{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin:0;color:var(--ink);font-size:16px;font-weight:700;overflow-wrap:anywhere}
+.student-day{font-size:12px;font-weight:600;white-space:nowrap;padding:2px 7px;border-radius:5px;background:#e4eff6;color:#20556b}
+.student-ranks{margin-top:4px!important;gap:4px 6px}
+.student-rank-badge{font-size:12px;padding:3px 7px;border-radius:5px}
+.badge-毛筆{background:#ebedf9;color:#444c88}
+.badge-硬筆{background:#e6f5ee;color:#17634c}
+.student-updated{font-size:12px;margin-top:4px}
+.student-actions{gap:5px;margin:0}
+.student-actions button{display:inline-flex;align-items:center;justify-content:center;gap:4px}
+.student-actions .ui-icon{width:16px;height:16px}
+.line-copy-btn{background:#e8f7ee;color:#156440;border-color:#c8e7d4}
+.payment-btn{background:#fff9ec;color:#784d15;border-color:#ead9ae}
+.payment-btn.paid{background:#ddf2e6;color:#176045;border-color:#b9e1cf}
+.icon-command{min-width:42px}
+.small-btn,.graph-btn,.student-del-btn,.material-cat-add-btn,.exh-action,.exh-add-btn,.material-add-btn{border-radius:8px;min-height:38px;font-size:13px;padding:5px 9px}
+.graph-btn{margin-left:0}
+.day-memo-tab,.material-cat-tab,.exh-pay-btn,.rpill{min-height:38px;font-size:13px}
+.modal-ok,.modal-cancel,.modal-close,.modal-danger,.save-btn,.export-btn-pdf,.genre-tab{min-height:44px;font-size:14px}
+.export-btn-pdf,.save-btn.genre-硬筆{background:var(--accent)}
+.export-bar{background:transparent}
+.hero-card{border-radius:8px;color:var(--ink);border:1px solid var(--border);box-shadow:var(--shadow)}
+.hero-card.genre-毛筆,.hero-card.genre-硬筆{background:#e8f5fc var(--wash) no-repeat right bottom / auto 100%}
+.hero-card.genre-硬筆{background-color:#e6f6ee}
+.hero-card::before,.hero-card::after{content:none}
+.hero-label,.hero-date{opacity:1;color:var(--text-sub);font-size:13px;letter-spacing:0}
+.hero-rank-name{font-size:36px;letter-spacing:0}
+.hero-genre-badge{background:#fff;color:var(--ink);border:1px solid var(--border);font-size:12px}
+.genre-tab.硬筆,.rpill.cur-硬筆,.hgtab.active-硬筆{background:#17664e}
+.genre-tab.inactive{background:#fff;color:var(--ink);opacity:1;filter:none;border:1px solid var(--border)}
+.entry-grid{gap:6px;padding:8px}
+.overlay{background:rgba(16,51,66,.48)}
+.modal{border-radius:8px;border:1px solid var(--border);padding:20px;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow:auto;overscroll-behavior:contain}
+.modal h3{overflow-wrap:anywhere}
+.detail-profile{display:flex;align-items:center;gap:12px;margin-bottom:12px;padding:13px;border:1px solid var(--border);border-radius:8px;background:#edf8fb var(--wash) no-repeat right bottom / auto 110px}
+.detail-profile .student-avatar{background:#e1edf7}
+.detail-profile h3{flex:1;min-width:0;margin:0;font:700 21px 'Noto Serif JP',serif}
+.detail-profile-close{min-width:44px;min-height:44px;background:#fff;color:var(--ink);border:1px solid var(--border);border-radius:8px;cursor:pointer}
+#sdRanks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:8px}
+.detail-rank{display:flex;flex-direction:column;gap:3px;min-width:0;white-space:normal;padding:9px 10px;overflow-wrap:anywhere;border-radius:8px}
+.detail-rank strong{font:700 21px 'Noto Serif JP',serif}
+.detail-rank time{font-size:12px}
+.detail-rank-actions{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.detail-line,.teacher-entry-form{margin-bottom:14px;padding:12px;background:#f1f9f5;border:1px solid #cfe6dc;border-radius:8px}
+.teacher-entry-form{background:#f3f9fb;border-color:var(--border)}
+.detail-line-fields{display:flex;align-items:center;gap:6px}
+.detail-line-fields input{flex:1;min-width:0}
+.modal input:not([type=file],[type=checkbox]),.modal select,.modal textarea,.exh-note-input{min-height:42px;padding:7px 9px;border:1px solid var(--border);border-radius:8px;background:#fff;color:var(--text)}
+.photo-drop,.exh-photo-drop{background:#f8fcfd;border-color:#a9c8d4;color:var(--text-sub);border-radius:8px}
+.exh-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));padding:12px 0 0}
+.exh-card,.material-card{border-radius:8px;box-shadow:var(--shadow)}
+.exh-image{background:#e9f4f8;color:var(--text-sub)}
+.exh-note,.exh-student-picker-list,.material-empty{border-radius:8px}
+.exh-title,.exh-note,.material-meta,.material-note,.exh-student-name{overflow-wrap:anywhere;min-width:0}
+.exh-detail{background:#fff;border:1px solid var(--border);border-radius:8px}
+.material-toolbar,.exh-toolbar,.material-cat-tabs{padding-inline:0}
+.material-list{padding:12px 0}
+.material-section-title{font-size:14px;letter-spacing:0}
+.material-section-title::before{background:#ba8b38}
+.material-price{color:var(--accent)}
+.material-card-head{flex-wrap:wrap}
+.material-toolbar-actions{justify-content:flex-start}
+.exh-student-picker-list{max-height:none;overflow:visible}
+html.scroll-chrome{scrollbar-gutter:stable}
+html.scroll-chrome.modal-scroll-lock{overflow:hidden}
+.graph-wrap{overscroll-behavior-x:contain}
+.graph-wrap:focus-visible{outline:2px solid #117b90;outline-offset:2px}
+.scroll-chrome,.scroll-chrome :is(.modal,.graph-wrap){scrollbar-width:thin;scrollbar-color:transparent transparent}
+.scroll-chrome::-webkit-scrollbar,.scroll-chrome :is(.modal,.graph-wrap)::-webkit-scrollbar{width:4px;height:4px}
+.scroll-chrome::-webkit-scrollbar-track,.scroll-chrome::-webkit-scrollbar-thumb,
+.scroll-chrome :is(.modal,.graph-wrap)::-webkit-scrollbar-track,
+.scroll-chrome :is(.modal,.graph-wrap)::-webkit-scrollbar-thumb{background:transparent}
+.scroll-indicator{position:fixed;z-index:10100;pointer-events:none;border-radius:999px;background:rgba(110,147,165,.67);opacity:0;transition:opacity 250ms ease}
+.scroll-indicator.is-scrolling{opacity:1;transition:none}
+@media (prefers-reduced-motion:reduce){.scroll-indicator{transition:none}}
+@media (forced-colors:active){
+  .scroll-chrome,.scroll-chrome :is(.modal,.graph-wrap){scrollbar-width:auto;scrollbar-color:auto}
+  .scroll-chrome::-webkit-scrollbar,.scroll-chrome :is(.modal,.graph-wrap)::-webkit-scrollbar{width:auto;height:auto}
+  .scroll-chrome::-webkit-scrollbar-thumb,.scroll-chrome :is(.modal,.graph-wrap)::-webkit-scrollbar-thumb{background:ButtonText}
+  .scroll-indicator{display:none}
+}
+@media (max-width:720px){
+  .topbar{min-height:72px;padding:8px 12px;background-size:auto 120px}
+  .topbar-title{font-size:22px}
+  .topbar-brand,.topbar-account{gap:5px}
+  #topName{display:none}
+  .main{padding:12px 10px 26px}
+  #teacherView{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
+  .view-tabs{position:fixed;z-index:55;bottom:0;left:0;right:0;padding:5px 6px calc(5px + env(safe-area-inset-bottom));margin:0;gap:4px;background:#f9fdfe;border-top:1px solid var(--border);box-shadow:0 -3px 15px rgba(22,72,94,.09)}
+  .view-tab{flex-direction:column;min-height:54px;gap:2px;font-size:12px;border-color:transparent;background:transparent}
+  .student-card-main{grid-template-columns:minmax(0,1fr);gap:6px}
+  .student-card{padding:10px 11px}
+  .student-actions{justify-content:flex-start}
+  .student-actions .graph-btn,.student-actions .student-del-btn,.sort-pill,.day-memo-tab,.material-cat-tab,.small-btn,.graph-btn,.exh-action,.exh-add-btn,.material-add-btn,.material-cat-add-btn{min-height:44px}
+  .card-head,.sort-bar{padding-inline:11px}
+  .sort-pill{min-width:32px;padding-inline:6px}
+  .overlay{padding:8px}
+  .modal{max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);padding:14px}
+  .modal input:not([type=file],[type=checkbox]),.modal textarea,.modal select,#dayMemoTabInput,#dayMemoLongTabInput,.exh-note-input{font-size:16px!important}
+  .exh-detail-head,.exh-toolbar{flex-wrap:wrap}
+}
 </style>
 </head>
 <body>
+<svg aria-hidden="true" width="0" height="0" style="position:absolute">
+  <symbol id="ui-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m20 0v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/><circle cx="9" cy="7" r="4"/></symbol>
+  <symbol id="ui-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></symbol>
+  <symbol id="ui-trophy" viewBox="0 0 24 24"><path d="M8 21h8m-4-4v4M7 4h10v8a5 5 0 0 1-10 0zm0 2H3v2a4 4 0 0 0 4 4m10-6h4v2a4 4 0 0 1-4 4"/></symbol>
+  <symbol id="ui-book" viewBox="0 0 24 24"><path d="M12 6v15M3 4h4a5 5 0 0 1 5 3 5 5 0 0 1 5-3h4v15h-4a5 5 0 0 0-5 2 5 5 0 0 0-5-2H3z"/></symbol>
+  <symbol id="ui-logout" viewBox="0 0 24 24"><path d="M10 17l5-5-5-5m5 5H3m11-8h5a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-5"/></symbol>
+  <symbol id="ui-next" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="ui-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
+  <symbol id="ui-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m5 4v6m4-6v6"/></symbol>
+  <symbol id="ui-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+  <symbol id="ui-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+</svg>
 
 <!-- AUTH -->
 <div class="auth-screen" id="authScreen">
@@ -319,7 +496,7 @@ body{font-family:'Noto Sans JP',sans-serif;background:var(--paper);color:var(--t
         <div class="auth-label">パスワード（数字4桁）</div>
         <input class="auth-input" id="studentPass" type="password" inputmode="numeric" maxlength="4" placeholder="0000" />
         <button class="auth-btn" onclick="loginStudent()">ログイン</button>
-        <div class="auth-note">はじめての方は <span style="color:#fff;text-decoration:underline;cursor:pointer" onclick="switchAuthTab('register')">新規登録</span></div>
+        <div class="auth-note">はじめての方は <span style="text-decoration:underline;cursor:pointer" onclick="switchAuthTab('register')">新規登録</span></div>
       </div>
       <!-- 新規登録 -->
       <div id="registerPane" style="display:none">
@@ -328,7 +505,7 @@ body{font-family:'Noto Sans JP',sans-serif;background:var(--paper);color:var(--t
         <div class="auth-label">パスワード（数字4桁）</div>
         <input class="auth-input" id="regPass" type="password" inputmode="numeric" maxlength="4" placeholder="0000" />
         <button class="auth-btn" onclick="registerStudent()">登録してはじめる</button>
-        <div class="auth-note">すでに登録済みの方は <span style="color:#fff;text-decoration:underline;cursor:pointer" onclick="switchAuthTab('login')">ログイン</span></div>
+        <div class="auth-note">すでに登録済みの方は <span style="text-decoration:underline;cursor:pointer" onclick="switchAuthTab('login')">ログイン</span></div>
       </div>
       <div class="auth-teacher-link">先生の方は <span onclick="showTeacherForm()">こちら</span></div>
     </div>
@@ -345,13 +522,13 @@ body{font-family:'Noto Sans JP',sans-serif;background:var(--paper);color:var(--t
 <!-- APP -->
 <div class="app" id="appScreen">
   <div class="topbar">
-    <div style="display:flex;align-items:center">
+    <div class="topbar-brand">
       <span class="topbar-title">書道手帳</span>
       <span class="topbar-role" id="topRole"></span>
     </div>
-    <div style="display:flex;align-items:center;gap:6px">
-      <span style="font-size:12px;color:rgba(255,255,255,.4)" id="topName"></span>
-      <button class="logout-btn" onclick="logout()">ログアウト</button>
+    <div class="topbar-account">
+      <span id="topName"></span>
+      <button type="button" class="logout-btn" onclick="logout()"><svg class="ui-icon" aria-hidden="true"><use href="#ui-logout"/></svg>ログアウト</button>
     </div>
   </div>
   <div class="main">
@@ -392,27 +569,27 @@ body{font-family:'Noto Sans JP',sans-serif;background:var(--paper);color:var(--t
 
     <!-- 先生 -->
     <div id="teacherView" style="display:none">
-      <div class="view-tabs">
-        <div class="view-tab active" onclick="switchTeacherTab('students')">生徒一覧</div>
-        <div class="view-tab" onclick="switchTeacherTab('daymemo')">曜日別メモ</div>
-        <div class="view-tab" onclick="switchTeacherTab('exhibitions')">展覧会管理</div>
-        <div class="view-tab" onclick="switchTeacherTab('materials')">教材メモ</div>
-      </div>
+      <nav class="view-tabs" aria-label="先生メニュー">
+        <button type="button" class="view-tab active" aria-pressed="true" onclick="switchTeacherTab('students')"><svg class="ui-icon" aria-hidden="true"><use href="#ui-users"/></svg>生徒一覧</button>
+        <button type="button" class="view-tab" aria-pressed="false" onclick="switchTeacherTab('daymemo')"><svg class="ui-icon" aria-hidden="true"><use href="#ui-calendar"/></svg>曜日別メモ</button>
+        <button type="button" class="view-tab" aria-pressed="false" onclick="switchTeacherTab('exhibitions')"><svg class="ui-icon" aria-hidden="true"><use href="#ui-trophy"/></svg>展覧会管理</button>
+        <button type="button" class="view-tab" aria-pressed="false" onclick="switchTeacherTab('materials')"><svg class="ui-icon" aria-hidden="true"><use href="#ui-book"/></svg>教材メモ</button>
+      </nav>
       <div id="teacherStudents">
         <div class="card">
           <div class="card-head">
-            <span class="card-head-label">生徒一覧</span>
+            <h2 class="card-head-label"><svg class="ui-icon" aria-hidden="true"><use href="#ui-users"/></svg>生徒一覧</h2>
+            <span class="student-count" id="studentCount"></span>
           </div>
           <div class="sort-bar" id="studentSortBar">
-            <span style="font-size:11px;color:var(--text-sub);flex-shrink:0">曜日で表示:</span>
-            <span class="sort-pill active" onclick="setStudentSort('all')">全員</span>
-            <span class="sort-pill" onclick="setStudentSort('mon')">月</span>
-            <span class="sort-pill" onclick="setStudentSort('tue')">火</span>
-            <span class="sort-pill" onclick="setStudentSort('wed')">水</span>
-            <span class="sort-pill" onclick="setStudentSort('thu')">木</span>
-            <span class="sort-pill" onclick="setStudentSort('fri')">金</span>
-            <span class="sort-pill" onclick="setStudentSort('sat')">土</span>
-            <span class="sort-pill" onclick="setStudentSort('sun')">日</span>
+            <button type="button" class="sort-pill active" aria-pressed="true" data-day="all" onclick="setStudentSort('all')">全員</button>
+            <button type="button" class="sort-pill" aria-label="月曜日" aria-pressed="false" data-day="mon" onclick="setStudentSort('mon')">月</button>
+            <button type="button" class="sort-pill" aria-label="火曜日" aria-pressed="false" data-day="tue" onclick="setStudentSort('tue')">火</button>
+            <button type="button" class="sort-pill" aria-label="水曜日" aria-pressed="false" data-day="wed" onclick="setStudentSort('wed')">水</button>
+            <button type="button" class="sort-pill" aria-label="木曜日" aria-pressed="false" data-day="thu" onclick="setStudentSort('thu')">木</button>
+            <button type="button" class="sort-pill" aria-label="金曜日" aria-pressed="false" data-day="fri" onclick="setStudentSort('fri')">金</button>
+            <button type="button" class="sort-pill day-sat" aria-label="土曜日" aria-pressed="false" data-day="sat" onclick="setStudentSort('sat')">土</button>
+            <button type="button" class="sort-pill day-sun" aria-label="日曜日" aria-pressed="false" data-day="sun" onclick="setStudentSort('sun')">日</button>
           </div>
           <div id="studentList"><div class="loading">読み込み中...</div></div>
         </div>
@@ -446,7 +623,6 @@ body{font-family:'Noto Sans JP',sans-serif;background:var(--paper);color:var(--t
             <div class="exh-toolbar">
               <div>
                 <div class="card-head-label">展覧会管理</div>
-                <div style="font-size:12px;color:var(--text-sub);margin-top:4px">出品予定・出品料・入金状況をまとめて管理します</div>
               </div>
               <button class="exh-add-btn" onclick="openExhModal()">＋ 展覧会を追加</button>
             </div>
@@ -472,7 +648,6 @@ body{font-family:'Noto Sans JP',sans-serif;background:var(--paper);color:var(--t
           <div class="material-toolbar">
             <div>
               <div class="card-head-label">教材メモ</div>
-              <div style="font-size:12px;color:var(--text-sub);margin-top:4px">紙・墨・筆などの金額をカテゴリごとに確認します</div>
             </div>
             <div class="material-toolbar-actions">
               <button class="material-cat-add-btn" onclick="addMaterialCategory()">＋ カテゴリ</button>
@@ -524,7 +699,7 @@ body{font-family:'Noto Sans JP',sans-serif;background:var(--paper);color:var(--t
       <div class="hgtab active-毛筆" id="hgtab-毛筆" onclick="switchHistoryGenre('毛筆')">🖌 毛筆</div>
       <div class="hgtab" id="hgtab-硬筆" onclick="switchHistoryGenre('硬筆')">✏️ 硬筆</div>
     </div>
-    <div class="graph-wrap"><svg class="graph-svg" id="historySvg" width="500" height="220"></svg></div>
+    <div class="graph-wrap" tabindex="0" role="region" aria-label="昇段グラフ"><svg class="graph-svg" id="historySvg" width="500" height="220"></svg></div>
     <div class="history-list" id="historyList"></div>
     <button class="modal-close" onclick="closeHistory()">閉じる</button>
   </div>
@@ -532,11 +707,15 @@ body{font-family:'Noto Sans JP',sans-serif;background:var(--paper);color:var(--t
 
 <!-- 生徒詳細モーダル（先生用） -->
 <div class="overlay" id="studentDetailOverlay">
-  <div class="modal detail-modal" style="max-width:520px">
-    <h3 id="sdTitle"></h3>
+  <div class="modal detail-modal" style="max-width:600px" role="dialog" aria-modal="true" aria-labelledby="sdTitle">
+    <div class="detail-profile">
+      <span class="student-avatar" id="sdAvatar" aria-hidden="true"></span>
+      <h3 id="sdTitle"></h3>
+      <button type="button" class="detail-profile-close" aria-label="閉じる" title="閉じる" onclick="closeStudentDetail()"><svg class="ui-icon" aria-hidden="true"><use href="#ui-close"/></svg></button>
+    </div>
     <!-- 段位表示 + 変更ボタン -->
-    <div id="sdRanks" style="margin-bottom:.5rem;display:flex;gap:6px;flex-wrap:wrap"></div>
-    <div style="display:flex;gap:6px;margin-bottom:1rem">
+    <div id="sdRanks"></div>
+    <div class="detail-rank-actions">
       <button class="graph-btn" onclick="openTeacherRankEdit('毛筆')">🖌 毛筆の段位を変更</button>
       <button class="graph-btn" onclick="openTeacherRankEdit('硬筆')">✏️ 硬筆の段位を変更</button>
     </div>
@@ -545,16 +724,16 @@ body{font-family:'Noto Sans JP',sans-serif;background:var(--paper);color:var(--t
       <div class="card-head-label" id="sdRankEditLabel" style="margin-bottom:8px">段位を選択</div>
       <div class="rank-pills" id="sdRankPills" style="padding:0;flex-wrap:wrap"></div>
     </div>
-    <div style="margin-bottom:.75rem;padding:10px 12px;background:rgba(6,199,85,.06);border:0.5px solid rgba(6,199,85,.2);border-radius:var(--radius-sm)">
-      <div style="font-size:10px;font-weight:700;color:#06a847;letter-spacing:.06em;margin-bottom:6px">LINE 検索キーワード</div>
-      <div style="display:flex;gap:6px;align-items:center">
+    <div class="detail-line">
+      <label for="lineKeywordInput" style="display:block;font-size:13px;font-weight:700;color:#156440;margin-bottom:6px">LINE 検索キーワード</label>
+      <div class="detail-line-fields">
         <input id="lineKeywordInput" type="text" placeholder="例: ふじわら、田中はな など" style="flex:1;font-size:13px;border:0.5px solid rgba(6,199,85,.3);border-radius:var(--radius-sm);padding:7px 10px;background:#fff" />
         <button class="graph-btn" style="background:rgba(6,199,85,.12);color:#06a847;border-color:rgba(6,199,85,.3);flex-shrink:0" onclick="saveLineKeyword()">保存</button>
       </div>
     </div>
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px"><div class="card-head-label">記録ログ</div><button class="graph-btn" id="sdHistoryBtn" onclick="openStudentHistory(this.getAttribute('data-uid'))">📈 昇段グラフ</button></div>
     <!-- 先生が写真付き記録を追加 -->
-    <div style="margin-bottom:1rem;padding:10px 12px;background:rgba(102,126,234,.05);border:0.5px solid rgba(102,126,234,.2);border-radius:var(--radius-sm)">
+    <div class="teacher-entry-form">
       <div class="card-head-label" style="margin-bottom:8px">記録を追加（写真付き）</div>
       <div style="display:flex;gap:8px;margin-bottom:8px">
         <div style="flex:1">
@@ -1216,7 +1395,15 @@ function renderEntries(data) {
       const cell = document.getElementById('gc-'+key);
       if (inner) inner.outerHTML = `<img src="${urls[0]}" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block">`;
       if (dateEl) dateEl.style.display = 'block';
-      if (cell) cell.dataset.urls = JSON.stringify(urls);
+      if (cell) {
+        cell.dataset.urls = JSON.stringify(urls);
+        if (urls.length > 1) {
+          const count = document.createElement('span');
+          count.className = 'grid-photo-count';
+          count.textContent = `${urls.length}枚`;
+          cell.appendChild(count);
+        }
+      }
     });
   });
 }
@@ -1508,7 +1695,11 @@ function currentPaymentMonthLabel() {
 function renderStudentList(data) {
   cachedStudentData = data;
   const list = document.getElementById('studentList');
-  let entries = sortStudents(Object.entries(data));
+  const allStudents = Object.entries(data);
+  const entries = sortStudents(allStudents);
+  document.getElementById('studentCount').textContent = studentSortMode === 'all'
+    ? `登録生徒：${allStudents.length}名`
+    : `${entries.length}名 / 全${allStudents.length}名`;
   if (!entries.length) { list.innerHTML = '<div class="empty">まだ生徒の記録がありません</div>'; return; }
   const paymentMonth = currentPaymentMonth();
   const paymentLabel = currentPaymentMonthLabel();
@@ -1516,31 +1707,42 @@ function renderStudentList(data) {
     const ranks = d.ranks || {};
     const display = d.display || uid;
     const badges = ['毛筆','硬筆'].map(g =>
-      ranks[g]?.rank ? `<span class="student-rank-badge badge-${g}">${g}: ${ranks[g].rank}</span>` : ''
+      ranks[g]?.rank ? `<span class="student-rank-badge badge-${g}">${g}: ${escapeHtml(ranks[g].rank)}</span>` : ''
     ).filter(Boolean).join('');
     const latest = getLatestTs(d);
     const dayLabel = d.lessonDay ? DAY_LABELS[d.lessonDay] : null;
     const paid = !!d.payments?.[paymentMonth];
-    return `<div class="student-card${paid ? ' paid' : ''}" onclick="openStudentDetail('${uid}')">
+    return `<div class="student-card${paid ? ' paid' : ''}" data-uid="${escapeHtml(uid)}" data-display="${escapeHtml(display)}">
       <div class="student-card-main">
-        <div class="student-info">
-          <div class="student-name">
-            ${display}
-            ${dayLabel ? `<span style="font-size:11px;font-weight:400;margin-left:6px;padding:2px 8px;border-radius:99px;background:rgba(102,126,234,.1);color:var(--purple2)">${dayLabel}曜日</span>` : ''}
-            ${paid ? `<span style="font-size:11px;font-weight:500;margin-left:6px;padding:2px 8px;border-radius:99px;background:rgba(6,199,85,.14);color:#059669">${paymentLabel}受領済</span>` : ''}
-          </div>
-          <div class="student-ranks" style="margin-top:4px">${badges||'<span style="font-size:12px;color:var(--text-sub)">段位未設定</span>'}</div>
-          ${latest?`<div class="student-updated">最終更新: ${fmtDT(latest)}</div>`:''}
-        </div>
+        <button type="button" class="student-profile-btn" onclick="openStudentDetail(this.closest('.student-card').dataset.uid)">
+          <span class="student-avatar" aria-hidden="true">${escapeHtml(studentInitial(display))}</span>
+          <span class="student-info">
+            <span class="student-name">
+              <span>${escapeHtml(display)}</span>
+              ${dayLabel ? `<span class="student-day">${dayLabel}曜日</span>` : ''}
+            </span>
+            <span class="student-ranks">${badges||'<span class="student-updated">段位未設定</span>'}</span>
+            ${latest?`<span class="student-updated">最終更新: ${fmtDT(latest)}</span>`:''}
+          </span>
+          ${uiIcon('next')}
+        </button>
         <div class="student-actions">
-          <button class="graph-btn payment-btn${paid ? ' paid' : ''}" onclick="event.stopPropagation();togglePaymentReceived('${uid}')">${paid ? `✅ ${paymentLabel}受領済` : `${paymentLabel}受領`}</button>
-          <button class="graph-btn" style="background:rgba(6,199,85,.1);color:#06c755;border-color:rgba(6,199,85,.25)" onclick="event.stopPropagation();copyLineSearch('${display}','${uid}')" id="line-copy-${uid}">📋 LINE検索用</button>
-          <button class="graph-btn" onclick="event.stopPropagation();openDayPicker('${uid}','${display}')">曜日</button>
-          <button class="student-del-btn" style="position:static;margin:0" onclick="event.stopPropagation();askDelStudent('${uid}','${display}')">削除</button>
+          <button type="button" class="graph-btn payment-btn${paid ? ' paid' : ''}" aria-pressed="${paid}" onclick="togglePaymentReceived(this.closest('.student-card').dataset.uid)">${uiIcon(paid ? 'check' : 'calendar')} ${paymentLabel}${paid ? '受領済' : '受領'}</button>
+          <button type="button" class="graph-btn line-copy-btn" onclick="const s=this.closest('.student-card').dataset;copyLineSearch(s.display,s.uid)" id="line-copy-${escapeHtml(uid)}">${uiIcon('copy')}<span aria-live="polite">LINE検索用</span></button>
+          <button type="button" class="graph-btn icon-command" aria-label="曜日を設定" title="曜日を設定" onclick="const s=this.closest('.student-card').dataset;openDayPicker(s.uid,s.display)">${uiIcon('calendar')}</button>
+          <button type="button" class="student-del-btn icon-command" style="position:static" aria-label="生徒を削除" title="生徒を削除" onclick="const s=this.closest('.student-card').dataset;askDelStudent(s.uid,s.display)">${uiIcon('trash')}</button>
         </div>
       </div>
     </div>`;
   }).join('');
+}
+
+function studentInitial(display) {
+  return Array.from(String(display).trim())[0] || '書';
+}
+
+function uiIcon(name) {
+  return `<svg class="ui-icon" aria-hidden="true"><use href="#ui-${name}"/></svg>`;
 }
 
 window.togglePaymentReceived = async (uid) => {
@@ -1556,6 +1758,7 @@ window.togglePaymentReceived = async (uid) => {
 
 function renderFeed(data) {
   const list = document.getElementById('feedList');
+  if (!list) return;
   let all = [];
   Object.entries(data).forEach(([uid, d]) => {
     ['毛筆','硬筆'].forEach(g => {
@@ -1577,7 +1780,11 @@ function renderFeed(data) {
 }
 
 window.switchTeacherTab = (tab) => {
-  document.querySelectorAll('.view-tab').forEach((t,i) => t.classList.toggle('active', ['students','daymemo','exhibitions','materials'][i]===tab));
+  document.querySelectorAll('.view-tab').forEach((t,i) => {
+    const active = ['students','daymemo','exhibitions','materials'][i] === tab;
+    t.classList.toggle('active', active);
+    t.setAttribute('aria-pressed', active);
+  });
   document.getElementById('teacherStudents').style.display = tab==='students' ? 'block' : 'none';
   document.getElementById('teacherFeed').style.display = tab==='daymemo' ? 'block' : 'none';
   document.getElementById('teacherExhibitions').style.display = tab==='exhibitions' ? 'block' : 'none';
@@ -2108,6 +2315,7 @@ window.openStudentDetail = async (uid) => {
   const snap = await db.ref(`students/${uid}`).once('value');
   const d = snap.val() || {};
   document.getElementById('sdTitle').textContent = (d.display||uid) + ' さん';
+  document.getElementById('sdAvatar').textContent = studentInitial(d.display || uid);
   document.getElementById('sdHistoryBtn').setAttribute('data-uid', uid);
   const ranks = d.ranks || {};
   renderSdRanks(ranks);
@@ -2434,10 +2642,11 @@ let sdEditGenre = null;
 
 function renderSdRanks(ranks) {
   document.getElementById('sdRanks').innerHTML = ['毛筆','硬筆'].map(g =>
-    `<span class="student-rank-badge badge-${g}" style="font-size:13px;padding:4px 12px">
-      ${g}: ${ranks[g]?.rank||'未設定'}
-      ${ranks[g]?.updatedAt?`<span style="font-size:10px;opacity:.6;margin-left:4px">${fmtDT(ranks[g].updatedAt)}</span>`:''}
-    </span>`
+    `<div class="student-rank-badge detail-rank badge-${g}">
+      <span>${g}</span>
+      <strong>${escapeHtml(ranks[g]?.rank || '未設定')}</strong>
+      ${ranks[g]?.updatedAt ? `<time>${fmtDT(ranks[g].updatedAt)}</time>` : ''}
+    </div>`
   ).join('');
 }
 
@@ -2688,8 +2897,11 @@ window.setSortOrder = (order) => {
 
 window.setStudentSort = (mode) => {
   studentSortMode = mode;
-  document.querySelectorAll('#studentSortBar .sort-pill').forEach(p => p.classList.remove('active'));
-  event.target.classList.add('active');
+  document.querySelectorAll('#studentSortBar .sort-pill').forEach(p => {
+    const active = p.dataset.day === mode;
+    p.classList.toggle('active', active);
+    p.setAttribute('aria-pressed', active);
+  });
   if (cachedStudentData) renderStudentList(cachedStudentData);
 };
 
@@ -2714,11 +2926,11 @@ window.copyLineSearch = async (display, uid) => {
   const keyword = snap.val() || display;
   try {
     await navigator.clipboard.writeText(keyword);
-    const btn = document.getElementById('line-copy-' + uid);
-    const orig = btn.textContent;
-    btn.textContent = '✅ コピーしました';
-    btn.style.background = 'rgba(6,199,85,.2)';
-    setTimeout(() => { btn.textContent = orig; btn.style.background = 'rgba(6,199,85,.1)'; }, 2000);
+    const label = document.getElementById('line-copy-' + uid)?.querySelector('span');
+    if (label) {
+      label.textContent = 'コピーしました';
+      setTimeout(() => { label.textContent = 'LINE検索用'; }, 2000);
+    }
   } catch(e) {
     // clipboard APIが使えない場合はpromptで代替
     window.prompt('このキーワードをコピーしてLINEで検索してください:', keyword);
@@ -2908,32 +3120,129 @@ function openTeacherRankEdit(g){window.openTeacherRankEdit&&window.openTeacherRa
 
 
 function openImageViewer(urls, date) {
+  if (!urls.length) return;
+  let index = 0;
   const overlay = document.createElement('div');
-  overlay.style.cssText = `
-    position:fixed;
-    inset:0;
-    background:rgba(0,0,0,0.9);
-    z-index:9999;
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    justify-content:center;
-  `;
-
+  overlay.className = 'student-photo-viewer';
+  overlay.setAttribute('role', 'dialog');
+  overlay.setAttribute('aria-modal', 'true');
+  overlay.setAttribute('aria-label', '記録の写真');
   overlay.innerHTML = `
-    <div style="color:white;font-size:14px;margin-bottom:10px;">
-      ${date}（長押しで保存）
+    <div class="student-photo-header">
+      <span></span>
+      <button type="button" data-close>閉じる</button>
     </div>
-    <img src="${urls[0]}" style="max-width:90%;max-height:75%;border-radius:8px;">
-    <button style="margin-top:15px;padding:10px 20px;border:none;border-radius:8px;background:white;font-size:14px;">
-      閉じる
-    </button>
+    <img alt="記録の写真">
+    ${urls.length > 1 ? `<div class="student-photo-nav">
+      <button type="button" data-prev aria-label="前の写真">‹</button>
+      <span aria-live="polite"></span>
+      <button type="button" data-next aria-label="次の写真">›</button>
+    </div>` : ''}
   `;
-
-  overlay.onclick = () => overlay.remove();
+  overlay.querySelector('.student-photo-header span').textContent = date;
+  const image = overlay.querySelector('img');
+  const count = overlay.querySelector('.student-photo-nav span');
+  function show(offset) {
+    index = (index + offset + urls.length) % urls.length;
+    image.src = urls[index];
+    if (count) count.textContent = `${index + 1} / ${urls.length}`;
+  }
+  const close = overlay.querySelector('[data-close]');
+  close.onclick = () => overlay.remove();
+  if (count) {
+    overlay.querySelector('[data-prev]').onclick = () => show(-1);
+    overlay.querySelector('[data-next]').onclick = () => show(1);
+  }
+  overlay.onkeydown = (event) => {
+    if (event.key === 'Escape') overlay.remove();
+    if (!count || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+    event.preventDefault();
+    show(event.key === 'ArrowLeft' ? -1 : 1);
+  };
   document.body.appendChild(overlay);
+  show(0);
+  close.focus();
 }
 
+</script>
+<script>
+(() => {
+  const root = document.documentElement;
+  const scrollers = '.modal,.graph-wrap';
+  const indicators = ['y', 'x'].map(axis => {
+    const thumb = document.createElement('div');
+    thumb.className = 'scroll-indicator';
+    thumb.dataset.axis = axis;
+    thumb.setAttribute('aria-hidden', 'true');
+    document.body.append(thumb);
+    return thumb;
+  });
+  let owner = null;
+  let hideTimer;
+  let frame = 0;
+
+  function hide() {
+    indicators.forEach(thumb => thumb.classList.remove('is-scrolling'));
+  }
+
+  function draw() {
+    frame = 0;
+    const el = owner;
+    if (!el?.getClientRects().length) { hide(); return; }
+    const page = el === document.scrollingElement;
+    const rect = el.getBoundingClientRect();
+    const left = page ? 0 : rect.left + el.clientLeft;
+    const top = page ? 0 : rect.top + el.clientTop;
+    const axes = [
+      [el.clientHeight, el.scrollHeight, el.scrollTop],
+      [el.clientWidth, el.scrollWidth, el.scrollLeft]
+    ];
+    axes.forEach(([visible, total, offset], i) => {
+      const thumb = indicators[i];
+      const track = visible - 8;
+      if (total <= visible + 1 || track < 16) {
+        thumb.classList.remove('is-scrolling');
+        return;
+      }
+      const length = Math.min(track, Math.max(18, track * visible / total));
+      const ratio = Math.max(0, Math.min(1, offset / (total - visible)));
+      const position = 4 + ratio * (track - length);
+      const right = page ? window.innerWidth : rect.right;
+      const bottom = page ? window.innerHeight : rect.bottom;
+      thumb.style.left = `${i ? left + position : right - 6}px`;
+      thumb.style.top = `${i ? bottom - 6 : top + position}px`;
+      thumb.style.width = `${i ? length : 4}px`;
+      thumb.style.height = `${i ? 4 : length}px`;
+      thumb.classList.add('is-scrolling');
+    });
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(hide, 380);
+  }
+
+  document.addEventListener('scroll', event => {
+    const page = event.target === document;
+    const el = page ? document.scrollingElement : event.target;
+    if (page ? root.classList.contains('modal-scroll-lock') : !(el instanceof Element && el.matches(scrollers))) return;
+    if (owner !== el) hide();
+    owner = el;
+    if (!frame) frame = requestAnimationFrame(draw);
+  }, { capture:true, passive:true });
+
+  const overlays = [...document.querySelectorAll('.overlay')];
+  const syncModalScroll = () => {
+    const open = overlays.some(overlay => overlay.classList.contains('open'));
+    root.classList.toggle('modal-scroll-lock', open);
+    if (owner && (owner === document.scrollingElement ? open : !owner.closest('.overlay.open'))) {
+      owner = null;
+      hide();
+    }
+  };
+  const observer = new MutationObserver(syncModalScroll);
+  overlays.forEach(overlay => observer.observe(overlay, { attributes:true, attributeFilter:['class'] }));
+  window.addEventListener('resize', hide, { passive:true });
+  root.classList.add('scroll-chrome');
+  syncModalScroll();
+})();
 </script>
 </body>
 </html>
